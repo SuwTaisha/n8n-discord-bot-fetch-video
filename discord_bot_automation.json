@@ -1,0 +1,258 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -320,
+        -16
+      ],
+      "id": "4dbfa570-64e5-4825-aac0-ac5a2f1345cc",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "53509254-828f-467b-ab7d-85e96f6a6739",
+              "name": "urls",
+              "value": "[\"https://www.youtube.com/feeds/videos.xml?channel_id=UCWsDFcIhY2DBi3GB5uykGXA\",\"https://www.youtube.com/feeds/videos.xml?channel_id=UCX6OQ3DkcsbYNE6H8uQQuVA\",\"https://www.youtube.com/feeds/videos.xml?channel_id=UC4rlAVgAK0SGk-yTfe48Qpw\",\"https://www.youtube.com/feeds/videos.xml?channel_id=UCq-Fj5jknLsUf-MWSy4_brA\",\"https://www.youtube.com/feeds/videos.xml?channel_id=UCabsTV34JwALXKGMqHpvUiA\"]",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -96,
+        -16
+      ],
+      "id": "0eaf4b55-78e6-40a4-b264-a0835e53f55a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.urls }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "d4e2a1db-7a1f-4693-b6e5-0c22c5f7083a",
+      "name": "RSS Read"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "urls",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        128,
+        -16
+      ],
+      "id": "2495c17d-2923-4efe-8311-623ee7730d9f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "guildId": {
+          "__rl": true,
+          "value": "1057528950504566825",
+          "mode": "id"
+        },
+        "channelId": {
+          "__rl": true,
+          "value": "1578113825356386324",
+          "mode": "list",
+          "cachedResultName": "n8n-test",
+          "cachedResultUrl": "https://discord.com/channels/1057528950504566825/1578113825356386324"
+        },
+        "content": "=",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "🎬 Video mới vừa được đăng!",
+              "author": "={{ $json.author }}",
+              "color": "#167116",
+              "timestamp": "={{ $json.pubDate.toDateTime().format('yyyy-MM-dd') }}",
+              "title": "=Video mới vừa được đăng từ {{ $json.author }}",
+              "url": "={{ $json.link }}",
+              "image": "=https://i.ytimg.com/vi/{{ $json.link.split('v=')[1] }}/maxresdefault.jpg",
+              "thumbnail": "=https://i.ytimg.com/vi/{{ $json.link.split('v=')[1] }}/maxresdefault.jpg",
+              "video": "={{ $json.link }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1024,
+        -16
+      ],
+      "id": "2802d2d9-05ae-4abd-acfe-cbc64e08ff4a",
+      "name": "Send a message",
+      "webhookId": "0bfcc866-3332-4382-8da6-d10525880269",
+      "credentials": {
+        "discordBotApi": {
+          "id": "Tm8WFKx4nZcQ4B3s",
+          "name": "Discord Bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "98c1f1a7-67a8-4129-99a2-e104544d4b3f",
+              "leftValue": "={{ new Date($json.pubDate) }}",
+              "rightValue": "={{ $now.minus({ minutes: 5 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        496,
+        -16
+      ],
+      "id": "5136a632-b06e-4bb9-9c61-b0f507bbc17c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        768,
+        -64
+      ],
+      "id": "1e8c874a-3db7-4f34-a266-af9a9bb75d7e",
+      "name": "Remove Duplicates"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "RSS Read",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS Read": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Ho_Chi_Minh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d885b8d2-20d5-4486-98c3-b981ca8d7451",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c9e3ae9a644014f00339b50d3f7031d3e6cca2b3e440f175e74efea3d8f39f8a"
+  },
+  "nodeGroups": [],
+  "id": "LsOQwVdxReHt2tD4",
+  "tags": []
+}
